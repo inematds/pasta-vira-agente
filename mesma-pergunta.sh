@@ -31,9 +31,10 @@ if [ -z "${SEM_CLAUDE:-}" ] && command -v claude >/dev/null; then
   roda claude claude -p "$PROMPT" --allowedTools "Read,Glob,Grep" --permission-mode default
 fi
 if [ -z "${SEM_CODEX:-}" ] && command -v codex >/dev/null; then
+  t0=$(date +%s)
   ( cd "$PASTA" && printf '%s' "$PROMPT" | timeout "$TEMPO" codex exec -s read-only --skip-git-repo-check \
       -o "$SAIDA/codex.md" - > "$SAIDA/codex.log" 2> "$SAIDA/codex.err" )
-  echo "codex: código $?" | tee -a "$SAIDA/resumo.txt"
+  echo "codex: código $? em $(( $(date +%s) - t0 ))s" | tee -a "$SAIDA/resumo.txt"
 fi
 if [ -z "${SEM_GEMINI:-}" ] && command -v agy >/dev/null; then
   roda gemini agy -p "$PROMPT" --mode plan --model "${GEMINI_MODELO:-gemini-4-neon-medium}"

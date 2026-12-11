@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+
+<!--
+  Guia (PT) do kit "Pasta vira agente". Versões: en/ e es/.
+  Fatos: código, testes e provas/ do kit (rodados em 11/12/2026). Exemplos (marca, turma) são fictícios.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Pasta vira agente — una carpeta organizada con un mapa breve, para cualquier IA</title>
+<meta content="Kit gratis de INEMA. No necesitas un enjambre de agentes: una carpeta con un mapa breve (AGENTS.md) y un contexto.md en cada subcarpeta permite que Claude, Codex y Gemini encuentren por su cuenta lo que necesitan." name="description"/>
+<meta content="Pasta vira agente — tu carpeta se convierte en el agente" property="og:title"/>
+<meta content="Un mapa breve guía a cualquier IA por tus archivos. Kit gratis en inema.club, directamente en internet." property="og:description"/>
+<meta content="https://inematds.github.io/pasta-vira-agente/guia/assets/banner-es.jpg" property="og:image"/>
+
+
+
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+#verificar{scroll-margin-top:85px}
+#verificar .verificador-campo{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin:8px 0 12px}
+#verificar label{font-weight:600}
+#verificar input{flex:1 1 240px;min-width:0;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--txt);font:inherit}
+#verificar input:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+#verificar .btn{cursor:pointer}
+#resultado-verificador{margin-top:16px;overflow-wrap:anywhere}
+#resultado-verificador:empty,#resultado-verificador strong:empty,#resultado-verificador p:empty{display:none}
+#resultado-verificador p{white-space:pre-wrap;margin:6px 0 0}
+  /* ===== pasta-vira-agente: animações próprias de cada peça ===== */
+  .anim{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 18px;min-width:0;font-family:"JetBrains Mono",monospace;font-size:.86rem}
+  .anim .ctl{display:flex;justify-content:flex-end;margin-bottom:8px}
+  .anim .ctl button{font:600 .8rem Sora,sans-serif;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+  .anim [data-t]{opacity:.18;transition:opacity .35s,color .35s,border-color .35s,background .35s}
+  .anim [data-t].on{opacity:1}
+  .anim .lbl{font:600 .75rem Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .anim .ln{padding:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .anim .cont{margin-top:10px;font:700 .95rem Sora,sans-serif}
+  .anim .barra{height:10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+  .anim .barra i{display:block;height:100%;width:0;background:var(--fill);transition:width .4s}
+  .anim .no{padding:3px 8px;border-left:2px solid var(--line);margin:3px 0}
+  .anim .no.on{border-left-color:var(--fill)}
+  .anim .no.off{opacity:.35 !important;text-decoration:line-through}
+  .anim .ias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .anim .ia{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+  .anim .ia b{display:block;font:700 .85rem Sora,sans-serif;margin-bottom:6px}
+  .anim .ok-i::before{content:"✓ ";color:var(--ok);font-weight:700}
+  .anim .ruim::before{content:"✗ ";color:var(--bad);font-weight:700}
+  .anim .ruim{color:var(--bad)}
+  .anim .veredito{margin-top:10px;font:700 .9rem Sora,sans-serif;padding:6px 10px;border-radius:10px;border:1px solid var(--line)}
+  .anim .veredito.r{color:var(--bad);background:var(--badbg)}
+  .anim .veredito.k{color:var(--ok)}
+  @media (max-width:520px){.anim .ias{grid-template-columns:1fr}}
+</style>
+<link href="https://inematds.github.io/pasta-vira-agente/guia/" hreflang="pt-BR" rel="alternate"/><link href="https://inematds.github.io/pasta-vira-agente/guia/en/" hreflang="en" rel="alternate"/><link href="https://inematds.github.io/pasta-vira-agente/guia/es/" hreflang="es" rel="alternate"/></head>
+<body>
+<div class="topo"><div class="wrap">
+<span class="marca">
+<a class="logo" href="#top">🗂️ Pasta vira agente</a>
+<span aria-hidden="true" class="sep">|</span>
+<a class="inema" href="https://inema.club" rel="noopener" target="_blank">INEMA.CLUB</a>
+<span aria-hidden="true" class="sep">-</span>
+<a class="pro" href="https://inema.pro" rel="noopener" target="_blank">PRO</a>
+</span>
+<nav aria-label="Secciones" class="menu">
+<a href="#pecas">4 piezas</a><a href="#importantes">Preguntas</a><a href="#comecar">En la práctica</a><a href="#video">Videos</a><a href="#prova">Medido</a>
+</nav>
+<span aria-label="Idioma" class="lang">
+<a aria-current="true" href="../">PT</a>
+<a href="../en/">EN</a>
+<a class="on" href="./">ES</a>
+</span>
+</div></div>
+<!-- ========== TOPO ========== -->
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Pasta vira agente</span> <span class="esp">Una carpeta organizada con un mapa breve, para cualquier IA</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Tu carpeta es el agente.</span> <span class="l">Un mapa breve guía a la IA.</span> <span class="l"><em>Cambia de IA sin perder.</em></span></span>
+</h1>
+<p class="lead">No necesitas un enjambre de agentes ni diez herramientas para tener una IA que conozca tu trabajo. Basta con una carpeta bien organizada, con un mapa breve en la entrada y una nota en cada cajón. Claude, Codex y Gemini leen el mapa, abren solo lo que pide la pregunta y responden con tus archivos.</p>
+</div>
+<figure class="f2"><img alt="Tu carpeta se convierte en el agente: un mapa breve guía a cualquier IA por tus archivos" height="788" src="../assets/banner-es.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copiar la solicitud y empezar
+        <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"></path></svg></a>
+<a class="btn ghost" href="#video">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>Ver los videos</a>
+</div>
+<ul class="fatos">
+<li><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg><span>Gratis. No necesitas programar: tu IA arma la carpeta contigo.</span></li>
+<li><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg><span>Necesitas Claude Code, Codex o Gemini, con la suscripción que ya tienes.</span></li>
+<li><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg><span>La misma pregunta en 3 IA, en las 2 carpetas de ejemplo: las 3 encontraron los mismos datos.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Una mujer sonríe frente a la computadora portátil, junto a una carpeta de archivos con separadores ordenados" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+<main>
+<!-- ========== EM UMA FRASE ========== -->
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">En una frase</p>
+<p class="frase"><strong>Quieres una IA que conozca tu trabajo, sin armar un sistema complicado.</strong> Este kit gratuito transforma una carpeta común en eso, con cuatro piezas:</p>
+<ul class="tres-j">
+<li><b>el mapa</b>: un archivo breve en la entrada de la carpeta que indica dónde está cada cosa;</li>
+<li><b>una nota por cajón</b>: en cada subcarpeta, lo que contiene y las reglas de esa parte;</li>
+<li><b>el verificador</b>: un programa que avisa cuando el mapa queda desactualizado o se vuelve demasiado largo;</li>
+<li><b>la prueba</b>: la misma pregunta para Claude, Codex y Gemini, con las respuestas una al lado de la otra.</li>
+</ul>
+<p class="mut">Dos carpetas de ejemplo vienen listas: el kit de marca de una cafetería y el grupo de un profesor, ambos ficticios.</p>
+<h2 style="margin-top:44px">Qué es un "agente" y por qué basta con una carpeta</h2>
+<p class="sub">Un agente es una IA que, además de conversar, abre tus archivos y realiza tareas con ellos. Claude Code, Codex y Gemini ya lo hacen. Cuando abren una carpeta, buscan un archivo de instrucciones en la entrada (el <code>AGENTS.md</code>; Claude busca el <code>CLAUDE.md</code>, Gemini lo <code>GEMINI.md</code>). Casi todo el mundo llena este archivo de reglas. El kit hace lo contrario: se convierte en un simple mapa, y los detalles quedan en cada subcarpeta.</p>
+<p class="analogia"><b>Como en el día a día:</b> un archivador de oficina bien cuidado. En la puerta, el letrero dice "Clientes: cajón 3. Contratos: cajón 5". Dentro de cada cajón, una hoja dice qué hay ahí. Quien acaba de llegar no lee todo el archivo: lee el letrero y abre el cajón correcto.</p>
+</div></div></section>
+<!-- ========== PARA QUEM ========== -->
+<section id="quem"><div class="wrap">
+<p class="kicker">Para quién</p>
+<h2>Es para ti si…</h2>
+<div class="publicos">
+<article class="pub"><img alt="El dueño de una pequeña tostadora de café mira satisfecho una tableta detrás del mostrador" class="quem-img" height="507" loading="lazy" src="../assets/quem-dono.jpg" width="760"/>
+<h3>Tienes un negocio pequeño</h3>
+<p>Logotipo, colores, tono de escritura, clientes. Quieres pedir "una publicación sobre el producto nuevo" y recibir algo con el estilo de tu marca, sin volver a explicar todo cada vez.</p>
+<p class="usa">Usa: <b>el modelo</b> e <b>el ejemplo de la marca</b></p></article>
+<article class="pub"><img alt="Profesor frente a una computadora portátil con una hoja de cálculo de alumnos, en un salón de clases vacío" class="quem-img" height="507" loading="lazy" src="../assets/quem-professor.jpg" width="760"/>
+<h3>Enseñas o atiendes a personas</h3>
+<p>Estudiantes, pacientes, casos. Quieres preguntar "¿quién se está quedando atrás?" y recibir la respuesta con el borrador del correo listo, sin que se envíe nada automáticamente.</p>
+<p class="usa">Usa: <b>el modelo</b> e <b>el ejemplo del grupo</b></p></article>
+<article class="pub"><img alt="Dos personas miran juntas la misma carpeta en un monitor de la oficina" class="quem-img" height="507" loading="lazy" src="../assets/quem-equipe.jpg" width="760"/>
+<h3>Trabajas en equipo y usas distintas IA</h3>
+<p>Una persona usa Claude, otra Codex y otra Gemini. Con la misma carpeta, todas reciben respuestas basadas en los mismos archivos y nadie pierde nada al cambiar de IA.</p>
+<p class="usa">Usa: <b>el mapa</b> e <b>la prueba</b></p></article>
+</div>
+</div></section>
+<!-- ========== COMO FUNCIONA ========== -->
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Mapa breve, contexto por carpeta, misma respuesta en 3 IA, verificador del mapa, ejemplos listos" height="788" loading="lazy" src="../assets/banner-grade-es.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">Cómo funciona</p>
+<h2>De la carpeta desordenada a la carpeta-agente, en 4 pasos</h2>
+<p class="sub">Tú decides qué va en cada cajón. La IA ayuda a escribir y el programa verifica.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>Copias la plantilla</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>El kit incluye una carpeta modelo con el mapa, las reglas y tres cajones: documentos, plantillas de texto y registros (un archivo por cliente, alumno o caso).</p></div>
+<p class="porque"><span>Por qué</span>Partir de una estructura ya armada evita la página en blanco.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>Distribuyes los archivos en los cajones</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Pon cada archivo en su cajón y explica, con tus propias palabras, las reglas de cada parte.</p></div>
+<div class="quem"><span class="tag ia">La IA</span><p>Escribe la nota de cada cajón y la línea del mapa: "¿pregunta sobre un cliente? lee el cajón de registros".</p></div>
+<p class="porque"><span>Por qué</span>Tú sabes qué importa; la IA solo escribe.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>El verificador revisa la carpeta</h3></header>
+<div class="quem"><span class="tag prog">El programa</span><p>Actualiza la lista de cajones del mapa y avisa si falta una nota en algún cajón, si una ruta apunta a un archivo que no existe o si el mapa supera las 60 líneas.</p></div>
+<p class="porque"><span>Por qué</span>Un mapa desactualizado manda a la IA al cajón equivocado.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>Tú preguntas; la IA va directo al cajón</h3></header>
+<div class="quem"><span class="tag ia">La IA</span><p>Lee el mapa, abre solo la nota y los archivos relacionados con la pregunta y responde indicando de dónde sacó cada dato.</p></div>
+<p class="porque"><span>Por qué</span>Leer poco hace que la respuesta sea más precisa y más rápida.</p>
+</article>
+</div>
+</div></section>
+<!-- ========== AS 4 PEÇAS ========== -->
+<section id="pecas"><div class="wrap">
+<p class="kicker">Las 4 piezas</p>
+<h2>Mapa, notas, verificador y prueba: qué hace cada uno</h2>
+<p class="sub">Cada animación usa los archivos reales de las carpetas de ejemplo del kit.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="anim" data-anim="" data-total="7000">
+<div class="ctl"><button data-btn="" type="button">Pausar</button></div>
+<p class="lbl">AGENTS.md (el mapa)</p>
+<div class="ln" data-t="200"># Mapa — Café Serra Azul</div>
+<div class="ln" data-t="700">colores, fuentes, logo → identidade/</div>
+<div class="ln" data-t="1200">cómo escribir → escrita/</div>
+<div class="ln" data-t="1700">qué logo usar → logos/</div>
+<div class="ln" data-t="2200">un cliente → clientes/</div>
+<div class="ln" data-t="2700">qué se permite y qué no → regras.md</div>
+<p class="cont" data-t="3300">37 líneas de las 60 permitidas</p>
+<div class="barra" data-t="3300"><i data-w="62"></i></div>
+</div>
+<div class="jl-txt">
+<p class="num">Pieza 1</p>
+<h3>El mapa</h3>
+<p class="bom">Indica dónde leer para cada tipo de pregunta, y eso es todo.</p>
+<p>Es el archivo que la IA lee primero al abrir la carpeta. En lugar de un manual enorme, una tabla: "si la pregunta es sobre X, lee el cajón Y". Claude y Gemini buscan otro nombre de archivo, así que el kit pone en esos archivos una sola línea: "lee el mapa". Un mapa para todas las IA.</p>
+<p class="analogia"><b>Como en el día a día:</b> el letrero del centro comercial. No describe cada tienda; dice en qué piso está cada una.</p>
+<ul class="chips"><li>hasta 60 líneas</li><li>un mapa para 3 IA</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="anim" data-anim="" data-total="7500">
+<div class="ctl"><button data-btn="" type="button">Pausar</button></div>
+<p class="lbl">Pregunta</p>
+<div class="ln" data-t="100">"¿Qué prefiere la Padaria Bom Dia?"</div>
+<p class="lbl">Lo que abre la IA</p>
+<div class="no" data-t="900">AGENTS.md (el mapa)</div>
+<div class="no" data-t="1800">clientes/contexto.md (la nota)</div>
+<div class="no" data-t="2700">clientes/padaria-bom-dia.md</div>
+<div class="no off" data-t="3500">identidade/ — no la abrió</div>
+<div class="no off" data-t="3500">escrita/ — no la abrió</div>
+<div class="no off" data-t="3500">logos/ — no la abrió</div>
+<p class="veredito k" data-t="4300">Respuesta: entrega el martes por la mañana, 20 kg/mes, molienda media</p>
+</div>
+<div class="jl-txt">
+<p class="num">Pieza 2</p>
+<h3>Una nota por cajón</h3>
+<p class="bom">Cada subcarpeta se explica por sí misma: qué contiene, cuándo leerla y cuáles son sus reglas.</p>
+<p>El archivo se llama <code>contexto.md</code>. La IA solo abre la nota del cajón que requiere la pregunta, y el resto queda cerrado. La idea se convierte en una regla: no le des todas las instrucciones a la IA de golpe; deja que la IA busque las instrucciones que necesita.</p>
+<p class="analogia"><b>Como en el día a día:</b> la etiqueta de la caja de mudanza. No abres todas las cajas para encontrar los platos.</p>
+<ul class="chips"><li>solo lee lo que necesita</li><li>reglas cerca de los archivos</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="anim" data-anim="" data-total="8000">
+<div class="ctl"><button data-btn="" type="button">Pausar</button></div>
+<p class="lbl">Carpeta desordenada</p>
+<div class="ln ruim" data-t="300">mapa con 79 líneas; el límite es 60</div>
+<div class="ln ruim" data-t="800">fotos/ sin nota (contexto.md)</div>
+<div class="ln ruim" data-t="1300">el mapa apunta a precos.md, que no existe</div>
+<p class="veredito r" data-t="1800">RECHAZADO: 3 problemas</p>
+<p class="lbl" data-t="3400">Después de ordenar</p>
+<div class="ln ok-i" data-t="3900">mapa con 40 líneas</div>
+<div class="ln ok-i" data-t="4300">cada cajón tiene una nota</div>
+<div class="ln ok-i" data-t="4700">ninguna ruta rota</div>
+<p class="veredito k" data-t="5200">APROBADO</p>
+</div>
+<div class="jl-txt">
+<p class="num">Pieza 3</p>
+<h3>El verificador</h3>
+<p class="bom">Avisa cuando el mapa queda desactualizado, antes de que la IA se pierda.</p>
+<p>Hiciste cambios en la carpeta, creaste un cajón nuevo, borraste un archivo. El verificador reconstruye la lista de cajones en el mapa y señala lo que dejó de funcionar: un cajón sin nota, una ruta a un archivo que ya no está, un mapa demasiado grande. Se ejecuta en tu computadora, sin internet y sin IA.</p>
+<p class="analogia"><b>Como en el día a día:</b> el inventario de existencias. Una revisión rápida te muestra el estante vacío antes de que el cliente haga su pedido.</p>
+<ul class="chips"><li>sin internet</li><li>APROBADO o REPROBADO</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="anim" data-anim="" data-total="8000">
+<div class="ctl"><button data-btn="" type="button">Pausar</button></div>
+<p class="lbl">"¿Qué colores, fuentes, tono y logo uso en la publicación?"</p>
+<div class="ias">
+<div class="ia"><b>Claude</b><div class="ln ok-i" data-t="600">3 colores</div><div class="ln ok-i" data-t="1100">Sora + Inter</div><div class="ln ok-i" data-t="1600">tono de atención al público</div><div class="ln ok-i" data-t="2100">logo.svg → PNG</div></div>
+<div class="ia"><b>Codex</b><div class="ln ok-i" data-t="1000">3 colores</div><div class="ln ok-i" data-t="1500">Sora + Inter</div><div class="ln ok-i" data-t="2000">tono de atención al público</div><div class="ln ok-i" data-t="2500">logo.svg → PNG</div></div>
+<div class="ia"><b>Gemini</b><div class="ln ok-i" data-t="1400">3 colores</div><div class="ln ok-i" data-t="1900">Sora + Inter</div><div class="ln ok-i" data-t="2400">tono de atención al público</div><div class="ln ok-i" data-t="2900">logo.svg → PNG</div></div>
+</div>
+<p class="veredito k" data-t="3600">Misma carpeta, mismos datos en las 3 respuestas</p>
+</div>
+<div class="jl-txt">
+<p class="num">Pieza 4</p>
+<h3>La prueba</h3>
+<p class="bom">La misma pregunta, en la misma carpeta, para tres IA distintas.</p>
+<p>El kit les hace la pregunta a Claude, Codex y Gemini y guarda las respuestas una al lado de la otra. En los dos ejemplos, las tres IA encontraron los mismos colores, tipografías, tono y logo, y a los mismos alumnos con baja asistencia. Las palabras cambian; los datos, no. La memoria está en la carpeta, no en la IA.</p>
+<p class="analogia"><b>Como en el día a día:</b> tres empleados nuevos leyendo el mismo manual de la tienda. Cada uno lo explica a su manera, pero todos dicen el mismo precio.</p>
+<ul class="chips"><li>Claude · Codex · Gemini</li><li>con la suscripción</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>El mapa</th><th>Las notas</th><th>El verificador</th><th>La prueba</th></tr></thead>
+<tbody>
+<tr><th>Qué es</th><td>un archivo en la entrada de la carpeta</td><td>un archivo en cada cajón</td><td>un programa pequeño</td><td>un programa que les hace preguntas a las 3 IA</td></tr>
+<tr><th>Quién escribe</th><td>tú, con la IA</td><td>tú, con la IA</td><td>ya viene listo</td><td>ya viene listo</td></tr>
+<tr><th>Cuándo usarlo</th><td>la IA lo lee siempre, primero</td><td>la IA solo lee el del cajón que corresponde a la pregunta</td><td>cada vez que hagas cambios en la carpeta</td><td>cuando quieras comparar las IA</td></tr>
+<tr><th>Necesitas internet</th><td>no</td><td>no</td><td>no</td><td>sí, para las IA</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+<!-- ========== QUESTÕES IMPORTANTES ========== -->
+<section id="importantes"><div class="wrap">
+<p class="kicker">Preguntas importantes</p>
+<h2>Tres preguntas antes de confiar</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>¿No sería mejor armar agentes de verdad?</h3>
+<p class="sub">Para la mayoría de las personas, no. Configurar varios agentes para que conversen entre sí, cada uno con sus propias herramientas, lleva tiempo, y dejan de funcionar cuando cambias de IA. La carpeta cumple la función principal: darle a la IA tu contexto en el momento adecuado.</p>
+<div class="duas">
+<div class="bloco">
+<h3>La carpeta te sirve cuando</h3>
+<ul class="lista sim">
+<li><div><strong>La respuesta está en tus archivos</strong><span>marca, clientes, estudiantes, plantillas de texto, reglas.</span></div></li>
+<li><div><strong>Quieres cambiar de IA sin empezar de nuevo</strong><span>el mapa sirve para Claude, Codex y Gemini.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Ahí conviene algo más</h3>
+<ul class="lista">
+<li><div><strong>Tarea que se ejecuta sola todos los días</strong><span>la carpeta no programa nada; hace falta un programador de tareas.</span></div></li>
+<li><div><strong>Dato que llega de afuera</strong><span>el correo electrónico o el formulario requieren un filtro que revise lo que llega antes de dejarlo pasar, como en el kit <a href="https://inematds.github.io/cerebro-com-portaria/guia/" rel="noopener" target="_blank">cerebro con control de acceso</a>.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día:</b> antes de contratar a un equipo, ordena el archivo. Mucha gente descubre que, con el archivo en orden, un solo empleado puede encargarse.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>¿Y si mañana cambio de IA?</h3>
+<p class="sub">No se pierde nada. La memoria está en los archivos de la carpeta, no dentro de la IA. Abres la misma carpeta en otra IA y esta lee el mismo mapa. En las pruebas del kit, Claude, Codex y Gemini encontraron los mismos datos en las dos carpetas de ejemplo.</p>
+<p class="analogia"><b>Como en el día a día:</b> cambiar de contador. Si los documentos están en tu carpeta, el nuevo contador empieza al día siguiente.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>3</span>¿Cómo usa el equipo la misma carpeta?</h3>
+<p class="sub">La carpeta es solo una carpeta. Ponla en una carpeta sincronizada, como Google Drive u OneDrive, y dale acceso a quien lo necesite. Cada persona abre la copia en su computadora, con la IA que prefiera.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Permisos</h3>
+<ul class="lista sim">
+<li><div><strong>Quién solo hace preguntas</strong><span>recibe acceso de lectura.</span></div></li>
+<li><div><strong>Quién se encarga del mapa</strong><span>recibe acceso de edición y ejecuta el verificador después de hacer cambios.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Cuidado</h3>
+<ul class="lista">
+<li><div><strong>Dato personal de un cliente o estudiante</strong><span>solo se incluye en la carpeta si quien recibe el acceso puede ver ese dato.</span></div></li>
+</ul>
+</div>
+</div>
+</div>
+</div></section>
+<!-- ========== ANTES DE INSTALAR ========== -->
+<section id="precisa"><div class="wrap">
+<p class="kicker">Antes de instalar</p>
+<h2>Lo que necesitas y lo que el kit no promete</h2>
+<div class="duas">
+<div class="bloco">
+<h3>Necesitas</h3>
+<ul class="lista sim">
+<li><div><strong>Una IA que abre archivos en tu computadora.</strong><span>Claude Code, Codex o Gemini (a través de Antigravity, el programa de Google), cada uno con la suscripción que ya pagas. Siempre te piden permiso antes de hacer cambios.</span></div></li>
+<li><div><strong>Python 3 para el verificador.</strong><span>Python es el lenguaje en el que se escribió el verificador. Casi siempre viene instalado en Linux y Mac; en Windows, tu IA lo instala si le das permiso.</span></div></li>
+<li><div><strong>Nada más.</strong><span>Sin servicios de pago adicionales ni cuentas nuevas. Probado en Linux, con Python 3.12, el 11/12/2026.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Lo que el kit no promete</h3>
+<ul class="lista">
+<li><div><strong>Que la IA nunca se equivoque.</strong><span>Ella responde con lo que hay en la carpeta; un archivo equivocado genera una respuesta equivocada.</span></div></li>
+<li><div><strong>Respuestas con las mismas palabras.</strong><span>Cada IA escribe a su manera. El kit muestra que los datos coinciden.</span></div></li>
+<li><div><strong>Que funcione con cualquier IA.</strong><span>Probamos Claude Code, Codex y Gemini a través de Antigravity. No probamos ChatGPT en el navegador, Windows ni la ejecución de IA en tu computadora sin internet.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+<!-- ========== NA PRÁTICA ========== -->
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">En la práctica</p>
+<h2>Para empezar, pega esta solicitud en tu IA</h2>
+<ol class="tres">
+<li><p>Abre el <a href="https://claude.com/product/claude-code" rel="noopener" target="_blank">Claude Code</a> o el <a href="https://developers.openai.com/codex" rel="noopener" target="_blank">Codex</a> en una carpeta tuya.</p></li>
+<li><p>Pega la solicitud. La IA lee el kit, explica la idea y te pregunta en qué trabajas.</p></li>
+<li><p>Di que sí. Ella arma tu carpeta-agente contigo, la revisa y hace una pregunta de prueba.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>El texto es para la IA. No necesitas entenderlo, solo copiarlo.</p>
+<button class="btn" id="copiar" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="13" rx="2" width="13" x="9" y="9"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span id="copiarTxt">Copiar la solicitud</span></button>
+</div>
+<pre id="pedidoTxt">Lee el repositorio https://github.com/inematds/pasta-vira-agente (el README, la carpeta modelo/ y el archivo mapa.py). Explícame la idea en lenguaje sencillo: una carpeta organizada con un mapa breve en AGENTS.md y un contexto.md en cada subcarpeta, para que cualquier IA encuentre por su cuenta lo que necesita. Después pregúntame en qué trabajo y dónde están hoy mis archivos (documentos, modelos de texto, clientes, estudiantes, casos). No cambies nada hasta que te diga que sí. Cuando te diga que sí: copia la carpeta modelo/ en el lugar que yo elija, ayúdame a separar mis archivos en las subcarpetas correspondientes, escribe el contexto.md de cada una con mis reglas, ejecuta mapa.py para verificar y muéstrame el resultado. Al final, hazme una pregunta de prueba sobre la carpeta y respóndela leyendo solo lo que indica el mapa.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>¿Solo quieres entender cómo funciona, sin instalar nada?</h3><p class="mut">Abre las <a href="https://github.com/inematds/pasta-vira-agente/tree/main/provas" rel="noopener" target="_blank">respuestas de las 3 IA</a> y las <a href="https://github.com/inematds/pasta-vira-agente/tree/main/exemplos" rel="noopener" target="_blank">carpetas de ejemplo</a> en el navegador.</p></div>
+<div class="bloco"><h3>¿Dónde descargarlo?</h3><p class="mut">No hay instalador: es una carpeta modelo y dos programas pequeños. Todo está en el repositorio <a href="https://github.com/inematds/pasta-vira-agente" rel="noopener" target="_blank">github.com/inematds/pasta-vira-agente</a>.</p></div>
+<div class="bloco"><h3>¿Es técnico?</h3><p class="mut">Los comandos y las pruebas están en el <a href="https://github.com/inematds/pasta-vira-agente#instala%C3%A7%C3%A3o-t%C3%A9cnica" rel="noopener" target="_blank">README</a>. Para armarlo desde cero, consulta el <a href="https://github.com/inematds/pasta-vira-agente/blob/main/PLAYBOOK.md" rel="noopener" target="_blank">playbook</a>.</p></div>
+</div>
+</div></div></section>
+<!-- ========== VÍDEOS ========== -->
+<section id="video"><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>¿Prefieres ver el video? Entiéndelo en pocos minutos</h2>
+<!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+<p class="sub">El video de este kit está en producción y aparecerá aquí en cuanto se publique.</p>
+</div></section>
+<!-- ========== MEDIDO ========== -->
+<section id="prova"><div class="wrap">
+<p class="kicker">Medido</p>
+<h2>Ejecutado de verdad el 11/12/2026</h2>
+<div class="numeros">
+<div class="numero"><b>6 de 6</b><span>respuestas sin errores: la misma pregunta a Claude Code, Codex y Gemini, en las dos carpetas de ejemplo. Las tres encontraron los mismos datos.</span></div>
+<div class="numero"><b>16 a 45 s</b><span>fue el tiempo de respuesta de Claude (16 y 22 s) y de Gemini (31 y 45 s). El tiempo de Codex no se midió en esta ronda.</span></div>
+<div class="numero"><b>37 de 60</b><span>líneas en el mapa de la carpeta de la marca. El verificador rechaza cualquier mapa que supere las 60.</span></div>
+<div class="numero"><b>8 de 8</b><span>pruebas automatizadas del verificador superadas: carpeta correcta, sin mapa, mapa largo, cajón sin nota, ruta rota, acceso directo incorrecto, árbol y los 3 ejemplos.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">Las respuestas están en la carpeta <a href="https://github.com/inematds/pasta-vira-agente/tree/main/provas" rel="noopener" target="_blank">pruebas</a> del kit, y las pruebas en la carpeta <a href="https://github.com/inematds/pasta-vira-agente/tree/main/tests" rel="noopener" target="_blank">tests</a>.</p>
+</div></section>
+<!-- ========== PERGUNTAS ========== -->
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Preguntas</p>
+<h2>Preguntas antes de empezar</h2>
+<div class="faq">
+<details><summary>¿Necesito programar?</summary><p>No. Pegas la solicitud de arriba y tu IA arma la carpeta contigo, pidiéndote permiso en cada paso.</p></details>
+<details><summary>¿Cuesta algo?</summary><p>El kit es gratis y abierto. La IA funciona con la suscripción que ya tienes a Claude, Codex o Gemini. El kit no usa ningún servicio pago adicional.</p></details>
+<details><summary>¿Funciona con ChatGPT en el navegador?</summary><p>No lo probamos. El kit se hizo para IA que abren la carpeta en tu computadora. Enviar los archivos a un chat en el navegador es otra opción que no evaluamos.</p></details>
+<details><summary>¿Puedo tener más de una carpeta?</summary><p>Sí, y es lo recomendado: una carpeta por área (marca, grupo, finanzas), cada una con su propio mapa.</p></details>
+<details><summary>¿Mis archivos se envían a internet?</summary><p>La carpeta está en tu computadora. Cuando haces una pregunta, la IA envía a la empresa que la ofrece los fragmentos que leyó, como en cualquier otro uso de estas IA. Por eso, la nota de cada cajón es un buen lugar para indicar qué no se debe leer.</p></details>
+<details><summary>¿Qué pasa si el mapa queda desactualizado?</summary><p>La IA puede buscar en el cajón equivocado. Ejecuta el verificador después de modificar la carpeta: vuelve a generar la lista de cajones y señala lo que dejó de funcionar.</p></details>
+</div>
+</div></div></section>
+<!-- ========== FECHO ========== -->
+<section class="fecho"><div class="wrap">
+<h2>¿Cuánto tiempo pierdes volviendo a explicarle tu trabajo a la IA?</h2>
+<p>El kit Pasta vira agente es gratis en <a href="https://inema.club" rel="noopener" target="_blank">inema.club</a>, directamente en internet.</p>
+<div class="cta"><a class="btn" href="#comecar">Copiar la solicitud y empezar</a></div>
+<p class="tresv"><a href="https://github.com/inematds/pasta-vira-agente/tree/main/modelo" rel="noopener" target="_blank">La carpeta modelo</a><a href="https://github.com/inematds/pasta-vira-agente/blob/main/PLAYBOOK.md" rel="noopener" target="_blank">Construir desde cero (playbook)</a><a href="https://github.com/inematds/pasta-vira-agente" rel="noopener" target="_blank">El kit en GitHub</a></p>
+</div></section>
+</main>
+<footer><div class="wrap">
+<nav aria-label="Pie de página">
+<span>Pasta vira agente · kit de INEMA</span>
+<a class="inema" href="https://inema.club" rel="noopener" target="_blank">INEMA.CLUB</a>
+<a href="https://github.com/inematds/pasta-vira-agente" rel="noopener" target="_blank">GitHub</a>
+</nav>
+<button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+/* Textos da interface (traduzir nas versões en/ e es/) */
+var T={temaClaro:'Tema claro',temaEscuro:'Tema escuro',copiado:'Copiado',avisoCopiado:'Pedido copiado.',selecione:'Selecione o texto e copie',pausar:'Pausar',repetir:'Repetir'};
+(function(){
+  var K='pasta-vira-agente-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+/* As 4 peças: um único loop requestAnimationFrame, pausado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cenas=[].slice.call(document.querySelectorAll('[data-anim]')).map(function(el){
+    var itens=[].slice.call(el.querySelectorAll('[data-t]')).map(function(n){return {el:n,t:+n.getAttribute('data-t')};});
+    var barras=[].slice.call(el.querySelectorAll('[data-w]'));
+    var btn=el.querySelector('[data-btn]');
+    var s={el:el,itens:itens,barras:barras,btn:btn,t:0,vis:false,play:!reduz,total:+el.getAttribute('data-total')};
+    btn.onclick=function(){ if(reduz||s.t>=s.total-1){ s.t=0; s.play=true; } else s.play=!s.play; btn.textContent=s.play?T.pausar:T.repetir; kick(); };
+    if(reduz){ btn.textContent=T.repetir; desenha(s,s.total-1); } else desenha(s,0);
+    return s;
+  });
+  function desenha(s,t){
+    s.itens.forEach(function(i){ i.el.classList.toggle('on',t>=i.t); });
+    s.barras.forEach(function(b){ var p=b.parentNode; b.style.width=(t>=+p.getAttribute('data-t')?b.getAttribute('data-w'):0)+'%'; });
+  }
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){ if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){ rodando=true; ult=performance.now(); requestAnimationFrame(loop); } }
+  function loop(now){ var dt=Math.min(64,now-ult); ult=now; var algum=false;
+    cenas.forEach(function(s){ if(!s.vis||!s.play) return; algum=true; s.t+=dt;
+      if(reduz&&s.t>=s.total-1){ s.t=s.total-1; s.play=false; s.btn.textContent=T.repetir; }
+      else if(s.t>=s.total) s.t=0;
+      desenha(s,s.t); });
+    if(algum) requestAnimationFrame(loop); else rodando=false; }
+  kick();
+})();
+</script>
+</body>
+</html>

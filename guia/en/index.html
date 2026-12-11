@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+
+<!--
+  Guia (PT) do kit "Pasta vira agente". Versões: en/ e es/.
+  Fatos: código, testes e provas/ do kit (rodados em 11/12/2026). Exemplos (marca, turma) são fictícios.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Pasta vira agente — an organized folder with a short map, for any AI</title>
+<meta content="A free kit from INEMA. You don’t need a swarm of agents: with a short map (AGENTS.md) and a contexto.md file in each subfolder, Claude, Codex, and Gemini can find what they need on their own." name="description"/>
+<meta content="Pasta vira agente — your folder becomes the agent" property="og:title"/>
+<meta content="A short map guides any AI through your files. Get the free kit online at inema.club." property="og:description"/>
+<meta content="https://inematds.github.io/pasta-vira-agente/guia/assets/banner-en.jpg" property="og:image"/>
+
+
+
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+#verificar{scroll-margin-top:85px}
+#verificar .verificador-campo{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin:8px 0 12px}
+#verificar label{font-weight:600}
+#verificar input{flex:1 1 240px;min-width:0;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--txt);font:inherit}
+#verificar input:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+#verificar .btn{cursor:pointer}
+#resultado-verificador{margin-top:16px;overflow-wrap:anywhere}
+#resultado-verificador:empty,#resultado-verificador strong:empty,#resultado-verificador p:empty{display:none}
+#resultado-verificador p{white-space:pre-wrap;margin:6px 0 0}
+  /* ===== pasta-vira-agente: animações próprias de cada peça ===== */
+  .anim{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 18px;min-width:0;font-family:"JetBrains Mono",monospace;font-size:.86rem}
+  .anim .ctl{display:flex;justify-content:flex-end;margin-bottom:8px}
+  .anim .ctl button{font:600 .8rem Sora,sans-serif;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+  .anim [data-t]{opacity:.18;transition:opacity .35s,color .35s,border-color .35s,background .35s}
+  .anim [data-t].on{opacity:1}
+  .anim .lbl{font:600 .75rem Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .anim .ln{padding:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .anim .cont{margin-top:10px;font:700 .95rem Sora,sans-serif}
+  .anim .barra{height:10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+  .anim .barra i{display:block;height:100%;width:0;background:var(--fill);transition:width .4s}
+  .anim .no{padding:3px 8px;border-left:2px solid var(--line);margin:3px 0}
+  .anim .no.on{border-left-color:var(--fill)}
+  .anim .no.off{opacity:.35 !important;text-decoration:line-through}
+  .anim .ias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .anim .ia{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+  .anim .ia b{display:block;font:700 .85rem Sora,sans-serif;margin-bottom:6px}
+  .anim .ok-i::before{content:"✓ ";color:var(--ok);font-weight:700}
+  .anim .ruim::before{content:"✗ ";color:var(--bad);font-weight:700}
+  .anim .ruim{color:var(--bad)}
+  .anim .veredito{margin-top:10px;font:700 .9rem Sora,sans-serif;padding:6px 10px;border-radius:10px;border:1px solid var(--line)}
+  .anim .veredito.r{color:var(--bad);background:var(--badbg)}
+  .anim .veredito.k{color:var(--ok)}
+  @media (max-width:520px){.anim .ias{grid-template-columns:1fr}}
+</style>
+<link href="https://inematds.github.io/pasta-vira-agente/guia/" hreflang="pt-BR" rel="alternate"/><link href="https://inematds.github.io/pasta-vira-agente/guia/en/" hreflang="en" rel="alternate"/><link href="https://inematds.github.io/pasta-vira-agente/guia/es/" hreflang="es" rel="alternate"/></head>
+<body>
+<div class="topo"><div class="wrap">
+<span class="marca">
+<a class="logo" href="#top">🗂️ Pasta vira agente</a>
+<span aria-hidden="true" class="sep">|</span>
+<a class="inema" href="https://inema.club" rel="noopener" target="_blank">INEMA.CLUB</a>
+<span aria-hidden="true" class="sep">-</span>
+<a class="pro" href="https://inema.pro" rel="noopener" target="_blank">PRO</a>
+</span>
+<nav aria-label="Sections" class="menu">
+<a href="#pecas">4 pieces</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#video">Videos</a><a href="#prova">Measured</a>
+</nav>
+<span aria-label="Language" class="lang">
+<a aria-current="true" href="../">PT</a>
+<a class="on" href="./">EN</a>
+<a href="../es/">ES</a>
+</span>
+</div></div>
+<!-- ========== TOPO ========== -->
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Pasta vira agente</span> <span class="esp">An organized folder with a short map for any AI</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Your folder is the agent.</span> <span class="l">A short map guides the AI.</span> <span class="l"><em>Switch AIs, lose nothing.</em></span></span>
+</h1>
+<p class="lead">You don't need a swarm of agents or ten tools to have an AI that knows your work. All you need is a well-organized folder with a short map at the entrance and a note in each drawer. Claude, Codex, and Gemini read the map, open only the files they need for the question, and use your files to answer.</p>
+</div>
+<figure class="f2"><img alt="Your folder becomes the agent: a short map guides any AI through your files" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started
+        <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"></path></svg></a>
+<a class="btn ghost" href="#video">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>Watch the videos</a>
+</div>
+<ul class="fatos">
+<li><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg><span>It’s free. You don’t need to code: your AI sets up the folder with you.</span></li>
+<li><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg><span>You need Claude Code, Codex, or Gemini through the subscription you already have.</span></li>
+<li><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg><span>We asked 3 AI tools the same question using both example folders: all 3 found the same data.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="A woman smiles at her laptop next to a file folder with neatly organized tabs" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+<main>
+<!-- ========== EM UMA FRASE ========== -->
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You want an AI that knows your work without having to set up a complicated system.</strong> This free kit turns a regular folder into just that, using four pieces:</p>
+<ul class="tres-j">
+<li><b>the map</b>: a short file at the top level of the folder that tells you where everything is;</li>
+<li><b>one note per drawer</b>: what's in each subfolder and what rules apply there;</li>
+<li><b>the checker</b>: a program that flags when the map is out of date or too long;</li>
+<li><b>the proof</b>: the same question asked of Claude, Codex, and Gemini, with their answers side by side.</li>
+</ul>
+<p class="mut">Two ready-to-use example folders are included: a coffee shop’s brand kit and a teacher’s class, both fictional.</p>
+<h2 style="margin-top:44px">What an "agent" is and why a folder is enough</h2>
+<p class="sub">An agent is an AI that can chat, open your files, and perform tasks with them. Claude Code, Codex, and Gemini can already do this. When they open a folder, they look for an instruction file at the top level (the <code>AGENTS.md</code>; Claude looks for <code>CLAUDE.md</code>, Gemini looks for <code>GEMINI.md</code>). Most people fill this file with rules. The kit does the opposite: the file is just a map, and the details stay in each subfolder.</p>
+<p class="analogia"><b>How it works day to day:</b> a well-organized office filing cabinet. The sign on the front reads "Customers: drawer 3. Contracts: drawer 5". Inside each drawer, a sheet of paper lists what's in it. A newcomer doesn't go through the whole cabinet: they read the sign and open the right drawer.</p>
+</div></div></section>
+<!-- ========== PARA QUEM ========== -->
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it's for</p>
+<h2>It's for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="The owner of a small coffee roastery looks pleased while looking at a tablet behind the counter" class="quem-img" height="507" loading="lazy" src="../assets/quem-dono.jpg" width="760"/>
+<h3>You run a small business</h3>
+<p>Logo, colors, writing style, customers. You want to ask for "a post about the new product" and get something that fits your brand, without explaining everything again each time.</p>
+<p class="usa">Uses: <b>the model</b> e <b>the brand example</b></p></article>
+<article class="pub"><img alt="Teacher at a laptop displaying a student spreadsheet in an empty classroom" class="quem-img" height="507" loading="lazy" src="../assets/quem-professor.jpg" width="760"/>
+<h3>You teach or help people</h3>
+<p>Students, patients, cases. You want to ask "who's falling behind?" and get an answer with a ready-to-use email draft, without anything being sent automatically.</p>
+<p class="usa">Uses: <b>the model</b> e <b>the class example</b></p></article>
+<article class="pub"><img alt="Two people look at the same folder together on an office monitor" class="quem-img" height="507" loading="lazy" src="../assets/quem-equipe.jpg" width="760"/>
+<h3>You work on a team and use different AI tools</h3>
+<p>One person uses Claude, another uses Codex, and another uses Gemini. With the same folder, everyone gets answers based on the same files, and nobody loses anything when they switch AI tools.</p>
+<p class="usa">Uses: <b>the map</b> e <b>the proof</b></p></article>
+</div>
+</div></section>
+<!-- ========== COMO FUNCIONA ========== -->
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Short map, context for each folder, same answer across 3 AI tools, map checker, ready-to-use examples" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>From a messy folder to an agent folder in 4 steps</h2>
+<p class="sub">You decide what goes in each drawer. The AI helps with the writing, and the program checks it.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>You copy the template</h3></header>
+<div class="quem"><span class="tag">You</span><p>The kit includes a template folder with the map, the rules, and three compartments: documents, text templates, and records (one file per client, student, or case).</p></div>
+<p class="porque"><span>Why</span>Starting with a ready-made structure saves you from facing a blank page.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>You sort the files into drawers</h3></header>
+<div class="quem"><span class="tag">You</span><p>Put each file in its own drawer and explain the rules for each part in your own words.</p></div>
+<div class="quem"><span class="tag ia">The AI</span><p>It writes the note for each drawer and the line in the map: "question about a customer? read the records drawer".</p></div>
+<p class="porque"><span>Why</span>You know what matters; the AI just writes.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>The checker inspects the folder</h3></header>
+<div class="quem"><span class="tag prog">The application</span><p>Updates the drawer list in the map and alerts you if a drawer is missing a note, a path points to a file that doesn't exist, or the map exceeds 60 lines.</p></div>
+<p class="porque"><span>Why</span>An outdated map sends the AI to the wrong drawer.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>You ask; the AI goes straight to the drawer</h3></header>
+<div class="quem"><span class="tag ia">The AI</span><p>It reads the map, opens only the note and files relevant to the question, and explains where each detail in its answer came from.</p></div>
+<p class="porque"><span>Why</span>Reading less makes the answer more accurate and faster.</p>
+</article>
+</div>
+</div></section>
+<!-- ========== AS 4 PEÇAS ========== -->
+<section id="pecas"><div class="wrap">
+<p class="kicker">The 4 pieces</p>
+<h2>Map, notes, checker, and proof: what each one does</h2>
+<p class="sub">Each animation uses the actual files from the kit's example folders.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="anim" data-anim="" data-total="7000">
+<div class="ctl"><button data-btn="" type="button">Pause</button></div>
+<p class="lbl">AGENTS.md (the map)</p>
+<div class="ln" data-t="200"># Map — Café Serra Azul</div>
+<div class="ln" data-t="700">colors, fonts, logo → identidade/</div>
+<div class="ln" data-t="1200">how to write → escrita/</div>
+<div class="ln" data-t="1700">which logo to use → logos/</div>
+<div class="ln" data-t="2200">a customer → clientes/</div>
+<div class="ln" data-t="2700">what's allowed and what's prohibited → regras.md</div>
+<p class="cont" data-t="3300">37 lines out of 60 allowed</p>
+<div class="barra" data-t="3300"><i data-w="62"></i></div>
+</div>
+<div class="jl-txt">
+<p class="num">Part 1</p>
+<h3>The map</h3>
+<p class="bom">It just tells the AI where to look for each type of question.</p>
+<p>It's the file the AI reads first when it opens the folder. Instead of a huge manual, it uses a table: "for a question about X, look in drawer Y". Claude and Gemini look for a different filename, so the kit puts just one line in those files: "read the map". One map for all the AI tools.</p>
+<p class="analogia"><b>How it works day to day:</b> the mall directory. It doesn't describe each store; it tells you which floor each one is on.</p>
+<ul class="chips"><li>up to 60 lines</li><li>one map for 3 AI tools</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="anim" data-anim="" data-total="7500">
+<div class="ctl"><button data-btn="" type="button">Pause</button></div>
+<p class="lbl">Question</p>
+<div class="ln" data-t="100">"What does Padaria Bom Dia prefer?"</div>
+<p class="lbl">What the AI opens</p>
+<div class="no" data-t="900">AGENTS.md (the map)</div>
+<div class="no" data-t="1800">clientes/contexto.md (the note)</div>
+<div class="no" data-t="2700">clientes/padaria-bom-dia.md</div>
+<div class="no off" data-t="3500">identidade/ — wasn't opened</div>
+<div class="no off" data-t="3500">escrita/ — wasn't opened</div>
+<div class="no off" data-t="3500">logos/ — wasn't opened</div>
+<p class="veredito k" data-t="4300">Answer: Tuesday morning delivery, 20 kg/month, medium grind</p>
+</div>
+<div class="jl-txt">
+<p class="num">Part 2</p>
+<h3>One note per drawer</h3>
+<p class="bom">Each subfolder explains itself: what's inside, when to read it, and what rules apply.</p>
+<p>The file is called <code>contexto.md</code>. The AI opens only the note in the drawer the question calls for, and the rest stay closed. The idea becomes a rule: don't push all the instructions to the AI; let it retrieve the instructions it needs.</p>
+<p class="analogia"><b>How it works day to day:</b> the label on a moving box. You don't open every box to find the plates.</p>
+<ul class="chips"><li>reads only what it needs</li><li>rules close to the files</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="anim" data-anim="" data-total="8000">
+<div class="ctl"><button data-btn="" type="button">Pause</button></div>
+<p class="lbl">Messy folder</p>
+<div class="ln ruim" data-t="300">map with 79 lines; the limit is 60</div>
+<div class="ln ruim" data-t="800">fotos/ without a note (contexto.md)</div>
+<div class="ln ruim" data-t="1300">the map points to precos.md, which doesn't exist</div>
+<p class="veredito r" data-t="1800">FAILED: 3 problems</p>
+<p class="lbl" data-t="3400">After organizing</p>
+<div class="ln ok-i" data-t="3900">map with 40 lines</div>
+<div class="ln ok-i" data-t="4300">every drawer has a note</div>
+<div class="ln ok-i" data-t="4700">no broken paths</div>
+<p class="veredito k" data-t="5200">PASS</p>
+</div>
+<div class="jl-txt">
+<p class="num">Part 3</p>
+<h3>The checker</h3>
+<p class="bom">Alerts you when the map is out of date, before the AI gets lost.</p>
+<p>You've made changes to the folder, created a new drawer, or deleted a file. The checker rebuilds the list of drawers in the map and flags what broke: a drawer with no note, a path to a missing file, or a map that's too large. It runs on your computer without internet access or AI.</p>
+<p class="analogia"><b>How it works day to day:</b> the stock check. A quick walk-through reveals an empty shelf before a customer asks.</p>
+<ul class="chips"><li>offline</li><li>PASS or FAIL</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="anim" data-anim="" data-total="8000">
+<div class="ctl"><button data-btn="" type="button">Pause</button></div>
+<p class="lbl">"Which colors, fonts, tone, and logo should I use in the post?"</p>
+<div class="ias">
+<div class="ia"><b>Claude</b><div class="ln ok-i" data-t="600">3 colors</div><div class="ln ok-i" data-t="1100">Sora + Inter</div><div class="ln ok-i" data-t="1600">the tone you use with customers at the counter</div><div class="ln ok-i" data-t="2100">logo.svg → PNG</div></div>
+<div class="ia"><b>Codex</b><div class="ln ok-i" data-t="1000">3 colors</div><div class="ln ok-i" data-t="1500">Sora + Inter</div><div class="ln ok-i" data-t="2000">the tone you use with customers at the counter</div><div class="ln ok-i" data-t="2500">logo.svg → PNG</div></div>
+<div class="ia"><b>Gemini</b><div class="ln ok-i" data-t="1400">3 colors</div><div class="ln ok-i" data-t="1900">Sora + Inter</div><div class="ln ok-i" data-t="2400">the tone you use with customers at the counter</div><div class="ln ok-i" data-t="2900">logo.svg → PNG</div></div>
+</div>
+<p class="veredito k" data-t="3600">Same folder, same data in all 3 answers</p>
+</div>
+<div class="jl-txt">
+<p class="num">Part 4</p>
+<h3>The proof</h3>
+<p class="bom">The same question, in the same folder, for three different AIs.</p>
+<p>The kit asks Claude, Codex, and Gemini the question and saves their answers side by side. In both examples, all three found the same colors, fonts, tone, and logo, and identified the same students with low attendance. The wording varies; the data stays the same. The memory is stored in the folder, not in the AI.</p>
+<p class="analogia"><b>How it works day to day:</b> three new employees reading the same store manual. Each explains it in their own way, but they all quote the same price.</p>
+<ul class="chips"><li>Claude · Codex · Gemini</li><li>through your subscription</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>The map</th><th>The notes</th><th>The checker</th><th>The proof</th></tr></thead>
+<tbody>
+<tr><th>What it is</th><td>one file at the top level of the folder</td><td>one file in each drawer</td><td>a small program</td><td>a program that asks all 3 AI tools</td></tr>
+<tr><th>Who does the writing</th><td>you, with AI</td><td>you, with AI</td><td>comes ready to use</td><td>comes ready to use</td></tr>
+<tr><th>When to use it</th><td>the AI always reads it first</td><td>the AI reads only the one in the drawer relevant to the question</td><td>every time you make changes to the folder</td><td>whenever you want to compare the AI tools</td></tr>
+<tr><th>Requires an internet connection</th><td>no</td><td>no</td><td>no</td><td>yes, for the AI tools</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+<!-- ========== QUESTÕES IMPORTANTES ========== -->
+<section id="importantes"><div class="wrap">
+<p class="kicker">Important questions</p>
+<h2>Three questions to ask before you trust it</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>Wouldn’t it be better to build actual agents?</h3>
+<p class="sub">For most people, no. Setting up multiple agents that talk to each other, each with its own tools, takes time, and they break when you switch AI tools. The folder does the essential job: it gives the AI your context when it needs it.</p>
+<div class="duas">
+<div class="bloco">
+<h3>The folder does the job when</h3>
+<ul class="lista sim">
+<li><div><strong>The answer is in your files</strong><span>brand, customers, students, text templates, rules.</span></div></li>
+<li><div><strong>You want to switch AI tools without starting over</strong><span>the map works with Claude, Codex, and Gemini.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>That's when something more is worth it</h3>
+<ul class="lista">
+<li><div><strong>A task that runs automatically every day</strong><span>the folder doesn't schedule anything; you need a scheduler.</span></div></li>
+<li><div><strong>Data from outside sources</strong><span>email or a form needs a gatekeeper to check submissions before letting them in, as in the kit <a href="https://inematds.github.io/cerebro-com-portaria/guia/" rel="noopener" target="_blank">a brain with a gatekeeper</a>.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>How it works day to day:</b> before you hire a team, organize your files. Many people find that once the files are in order, one employee can handle the work.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>What if I switch to a different AI tomorrow?</h3>
+<p class="sub">Nothing gets lost. The memory lives in the folder’s files, outside the AI. Open the same folder in another AI tool and it reads the same map. In the kit’s tests, Claude, Codex, and Gemini found the same data in both example folders.</p>
+<p class="analogia"><b>How it works day to day:</b> switching accountants. If the documents are in your folder, the new accountant can start the next day.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>3</span>How does the team use the same folder?</h3>
+<p class="sub">The folder is just a folder. Put it in a synced folder, such as one in Google Drive or OneDrive, and give access to whoever needs it. Each person opens their copy on their own computer using whichever AI they prefer.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Permissions</h3>
+<ul class="lista sim">
+<li><div><strong>Who just asks questions</strong><span>gets read access.</span></div></li>
+<li><div><strong>Who maintains the map</strong><span>gets edit access and runs the checker after making changes.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Caution</h3>
+<ul class="lista">
+<li><div><strong>Personal data about a customer or student</strong><span>only goes in the folder if the person getting access is allowed to see that data.</span></div></li>
+</ul>
+</div>
+</div>
+</div>
+</div></section>
+<!-- ========== ANTES DE INSTALAR ========== -->
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before installing</p>
+<h2>What you need and what the kit doesn't promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>You need</h3>
+<ul class="lista sim">
+<li><div><strong>An AI that can open files on your computer.</strong><span>Claude Code, Codex, or Gemini (through Antigravity, Google's application), each through the subscription you already pay for. They always ask for permission before making changes.</span></div></li>
+<li><div><strong>Python 3 for the checker.</strong><span>Python is the language the checker was written in. It's almost always preinstalled on Linux and Mac; on Windows, your AI installs it with your permission.</span></div></li>
+<li><div><strong>Nothing else.</strong><span>No extra paid service, no new account. Tested on Linux, with Python 3.12, on 11/12/2026.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>The kit doesn't promise</h3>
+<ul class="lista">
+<li><div><strong>That the AI will never make a mistake.</strong><span>It answers using what’s in the folder; the wrong file leads to the wrong answer.</span></div></li>
+<li><div><strong>Answers with the same wording.</strong><span>Each AI writes in its own style. The kit shows that the data matches.</span></div></li>
+<li><div><strong>That it will work with any AI.</strong><span>We tested Claude Code, Codex, and Gemini through Antigravity. We did not test ChatGPT in the browser, Windows, or AI running offline on your computer.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+<!-- ========== NA PRÁTICA ========== -->
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>To get started, paste this prompt into your AI</h2>
+<ol class="tres">
+<li><p>Open the <a href="https://claude.com/product/claude-code" rel="noopener" target="_blank">Claude Code</a> or the <a href="https://developers.openai.com/codex" rel="noopener" target="_blank">Codex</a> in a folder of your own.</p></li>
+<li><p>Paste the prompt. The AI reads the kit, explains the idea, and asks what kind of work you do.</p></li>
+<li><p>Say yes. Your AI sets up your agent folder with you, checks it, and asks a test question.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>The text is for the AI. You don't need to understand it, just copy it.</p>
+<button class="btn" id="copiar" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="13" rx="2" width="13" x="9" y="9"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">Read the repository https://github.com/inematds/pasta-vira-agente (the README, the modelo/ folder, and mapa.py). Explain the idea to me in plain language: an organized folder with a short map in AGENTS.md and a contexto.md file in each subfolder so any AI can find what it needs on its own. Then ask me what I do for work and where I currently keep my files (documents, text templates, customers, students, cases). Don’t change anything until I say yes. Once I say yes: copy the modelo/ folder to a location I choose, help me sort my files into the right subfolders, write a contexto.md file for each one with my rules, run mapa.py to check the setup, and show me the result. Finally, ask me a test question about the folder and answer it by reading only what the map points to.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Just want to see how it works without installing anything?</h3><p class="mut">Open the <a href="https://github.com/inematds/pasta-vira-agente/tree/main/provas" rel="noopener" target="_blank">answers from the 3 AI tools</a> and the <a href="https://github.com/inematds/pasta-vira-agente/tree/main/exemplos" rel="noopener" target="_blank">example folders</a> in the browser.</p></div>
+<div class="bloco"><h3>Where can you download it?</h3><p class="mut">There’s no installer: it’s a template folder and two small programs. Everything is in the repository <a href="https://github.com/inematds/pasta-vira-agente" rel="noopener" target="_blank">github.com/inematds/pasta-vira-agente</a>.</p></div>
+<div class="bloco"><h3>Is it technical?</h3><p class="mut">The commands and tests are in the <a href="https://github.com/inematds/pasta-vira-agente#instala%C3%A7%C3%A3o-t%C3%A9cnica" rel="noopener" target="_blank">README</a>. To build it from scratch, see the <a href="https://github.com/inematds/pasta-vira-agente/blob/main/PLAYBOOK.md" rel="noopener" target="_blank">playbook</a>.</p></div>
+</div>
+</div></div></section>
+<!-- ========== VÍDEOS ========== -->
+<section id="video"><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>Prefer to watch? See how it works in a few minutes</h2>
+<!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+<p class="sub">The video for this kit is in production and will appear here as soon as it's published.</p>
+</div></section>
+<!-- ========== MEDIDO ========== -->
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>Actually run on 11/12/2026</h2>
+<div class="numeros">
+<div class="numero"><b>6 of 6</b><span>error-free answers: the same question went to Claude Code, Codex, and Gemini in both example folders. All three found the same data.</span></div>
+<div class="numero"><b>16 a 45 s</b><span>was the response time of Claude (16 and 22 s) and Gemini (31 and 45 s). Codex timing was not measured in this run.</span></div>
+<div class="numero"><b>37 of 60</b><span>lines in the brand folder's map. The checker rejects any map over 60 lines.</span></div>
+<div class="numero"><b>8 of 8</b><span>the checker's automated tests pass: correct folder, missing map, long map, drawer without a note, broken path, incorrect shortcut, directory tree, and all 3 examples.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">The answers are in the folder <a href="https://github.com/inematds/pasta-vira-agente/tree/main/provas" rel="noopener" target="_blank">evidence</a> from the kit, and the tests in the folder <a href="https://github.com/inematds/pasta-vira-agente/tree/main/tests" rel="noopener" target="_blank">tests</a>.</p>
+</div></section>
+<!-- ========== PERGUNTAS ========== -->
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you start</h2>
+<div class="faq">
+<details><summary>Do I need to code?</summary><p>No. Paste the prompt above and your AI will set up the folder with you, asking for permission at each step.</p></details>
+<details><summary>Does it cost anything?</summary><p>The kit is free and open. The AI runs through your existing Claude, Codex, or Gemini subscription. The kit uses no additional paid services.</p></details>
+<details><summary>Does it work with ChatGPT in the browser?</summary><p>We haven’t tested it. The kit was built for AI tools that open the folder on your computer. Uploading the files to a browser chat is a separate approach we haven’t measured.</p></details>
+<details><summary>Can I have more than one folder?</summary><p>Yes, and that's the recommended setup: one folder per area (brand, class, finance), each with its own map.</p></details>
+<details><summary>Will my files be sent over the internet?</summary><p>The folder stays on your computer. When you ask a question, the AI sends the excerpts it read to the company that provides it, just as it does whenever you use these AIs. That's why the note in each drawer is a good place to say what the AI should skip.</p></details>
+<details><summary>What happens if the map gets out of date?</summary><p>The AI might look in the wrong drawer. Run the checker after making changes to the folder: it rebuilds the drawer list and shows you what broke.</p></details>
+</div>
+</div></div></section>
+<!-- ========== FECHO ========== -->
+<section class="fecho"><div class="wrap">
+<h2>How much time do you waste explaining your work to AI all over again?</h2>
+<p>The Pasta vira agente kit is free on <a href="https://inema.club" rel="noopener" target="_blank">inema.club</a>, right on the web.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="https://github.com/inematds/pasta-vira-agente/tree/main/modelo" rel="noopener" target="_blank">The template folder</a><a href="https://github.com/inematds/pasta-vira-agente/blob/main/PLAYBOOK.md" rel="noopener" target="_blank">Build from scratch (playbook)</a><a href="https://github.com/inematds/pasta-vira-agente" rel="noopener" target="_blank">The kit on GitHub</a></p>
+</div></section>
+</main>
+<footer><div class="wrap">
+<nav aria-label="Footer">
+<span>Pasta vira agente · INEMA kit</span>
+<a class="inema" href="https://inema.club" rel="noopener" target="_blank">INEMA.CLUB</a>
+<a href="https://github.com/inematds/pasta-vira-agente" rel="noopener" target="_blank">GitHub</a>
+</nav>
+<button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+/* Textos da interface (traduzir nas versões en/ e es/) */
+var T={temaClaro:'Tema claro',temaEscuro:'Tema escuro',copiado:'Copiado',avisoCopiado:'Pedido copiado.',selecione:'Selecione o texto e copie',pausar:'Pausar',repetir:'Repetir'};
+(function(){
+  var K='pasta-vira-agente-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+/* As 4 peças: um único loop requestAnimationFrame, pausado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cenas=[].slice.call(document.querySelectorAll('[data-anim]')).map(function(el){
+    var itens=[].slice.call(el.querySelectorAll('[data-t]')).map(function(n){return {el:n,t:+n.getAttribute('data-t')};});
+    var barras=[].slice.call(el.querySelectorAll('[data-w]'));
+    var btn=el.querySelector('[data-btn]');
+    var s={el:el,itens:itens,barras:barras,btn:btn,t:0,vis:false,play:!reduz,total:+el.getAttribute('data-total')};
+    btn.onclick=function(){ if(reduz||s.t>=s.total-1){ s.t=0; s.play=true; } else s.play=!s.play; btn.textContent=s.play?T.pausar:T.repetir; kick(); };
+    if(reduz){ btn.textContent=T.repetir; desenha(s,s.total-1); } else desenha(s,0);
+    return s;
+  });
+  function desenha(s,t){
+    s.itens.forEach(function(i){ i.el.classList.toggle('on',t>=i.t); });
+    s.barras.forEach(function(b){ var p=b.parentNode; b.style.width=(t>=+p.getAttribute('data-t')?b.getAttribute('data-w'):0)+'%'; });
+  }
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){ if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){ rodando=true; ult=performance.now(); requestAnimationFrame(loop); } }
+  function loop(now){ var dt=Math.min(64,now-ult); ult=now; var algum=false;
+    cenas.forEach(function(s){ if(!s.vis||!s.play) return; algum=true; s.t+=dt;
+      if(reduz&&s.t>=s.total-1){ s.t=s.total-1; s.play=false; s.btn.textContent=T.repetir; }
+      else if(s.t>=s.total) s.t=0;
+      desenha(s,s.t); });
+    if(algum) requestAnimationFrame(loop); else rodando=false; }
+  kick();
+})();
+</script>
+</body>
+</html>

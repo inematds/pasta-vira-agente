@@ -1,8 +1,8 @@
 # Pasta vira agente — sua pasta organizada com um mapa curto vira o agente
 
-[![Sua pasta vira o agente](guia/assets/banner.jpg)](https://inematds.github.io/pasta-vira-agente/guia/)
-
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
+
+[![Sua pasta vira o agente](guia/assets/banner.jpg)](https://inematds.github.io/pasta-vira-agente/guia/)
 
 ## O que é
 
