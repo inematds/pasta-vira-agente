@@ -1,0 +1,5 @@
+provas/*/*.err
+provas/*/*.log
+__pycache__/
+*.codex.log
+capa/fontes/

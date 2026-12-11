@@ -1,0 +1,3 @@
+claude: código 0 em 16s
+codex: código 0
+gemini: código 0 em 31s
